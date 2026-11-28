@@ -5436,6 +5436,33 @@ static class VmTest
         Console.WriteLine("  the last year filled " + (lastLoad*100).ToString("0") + "% of the seats (Greyhound 51.2%)");
         if (lastLoad > 0.80) fail("the last year filled " + (lastLoad*100).ToString("0") + "% of the seats: demand is outrunning the coaches again, so no fleet or fare choice can be got wrong");
         if (me.Routes.Count > 0 && lastLoad < 0.40) fail("the last year filled only " + (lastLoad*100).ToString("0") + "% of the seats, which no coach line survives");
+
+        // A coach on a route that has never turned a wheel. This is the shape of a whole class of fault rather
+        // than one bug: whatever stops a coach running - a ferry that cannot be planned, a grounding nothing
+        // lifts, a timetable it is not in - it ends here, and the fleet screen says "OnRoute" throughout because
+        // that word only means a route is attached. It went unnoticed in a player's game for seventeen months,
+        // four coaches standing at Boston with 28 departures each on a route out of Dallas, until they sent the
+        // save. Nothing in the game said a word. Bought over two months ago is the grace: a coach delivered last
+        // week may legitimately not have run yet.
+        //   It does not catch the ferry fault that prompted it, and was checked: putting that bug back leaves
+        // this passing, because the player here always buys a coach homebased on the route it is given, so it
+        // never stands a continent away from its first departure. What guards that one is the plan-over-a-stop
+        // case in the ferry test, which does fail when the bug is put back. This is a net for the causes nobody
+        // has thought of yet, and it is cheap.
+        var neverRan = me.Fleet
+            .Where(f => f.Routes.Count > 0 && f.Coach.Flown == 0)
+            .Where(f => f.PurchasedDate <= TheBusProject.Models.General.GameObject.GetInstance().GameTime.AddDays(-60))
+            .ToList();
+        foreach (var f in neverRan)
+        {
+            var ent = f.Routes.Sum(r => r.TimeTable.Entries.Count(e => e.Coach == f));
+            Console.WriteLine(string.Format("  {0} has run nothing: bought {1}, {2} route(s), {3} departure(s) of its own, stands at {4}",
+                                            f.Name, f.PurchasedDate.ToShortDateString(), f.Routes.Count, ent,
+                                            f.CurrentPosition == null ? "?" : f.CurrentPosition.Profile.IATACode));
+        }
+
+        if (neverRan.Count > 0)
+            fail(neverRan.Count + " coach(es) sat on a route for over two months without running a mile, which the game never says a word about");
         Console.WriteLine("PLAY TEST OK");
     }
 
