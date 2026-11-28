@@ -17,7 +17,13 @@ namespace TheBusProject.Helpers
     /// </summary>
     public static class FerryService
     {
-        private static readonly HashSet<string> Warned = new HashSet<string>();
+        /// <summary>
+        ///     When each coach that cannot be ferried was last complained about. It was a set, so the complaint was
+        ///     posted once and never again: a coach could then stand in the yard for a year and a half with the
+        ///     player having been told once, long ago, in a news item since buried. It now says so once a month for
+        ///     as long as the coach is stuck.
+        /// </summary>
+        private static readonly Dictionary<string, DateTime> Warned = new Dictionary<string, DateTime>();
 
         public static bool IsFerrying(FleetCoach f)
         {
@@ -63,7 +69,13 @@ namespace TheBusProject.Helpers
                     path.Add(to);
                     return path;
                 }
-                if (pool == null) pool = Stations.GetAllActiveStations().Where(a => a.GetMaxBayLength() >= bay && a.GetMaxBayLength() >= 1000).ToList();
+                // Somewhere to break the journey: any station whose bay is long enough for this coach. The second
+                // test here used to be "&& a.GetMaxBayLength() >= 1000", a minimum runway length in metres carried
+                // over from the airline sim. A station's bay is 12 to 15 of them, so no station on earth passed it:
+                // the pool came back empty every time, and any ferry trip needing a stop on the way was impossible.
+                // A fleet could stand at its home station for a year and a half with a full timetable and never
+                // turn a wheel, which is what it did.
+                if (pool == null) pool = Stations.GetAllActiveStations().Where(a => a.GetMaxBayLength() >= bay).ToList();
                 Station best = null;
                 double bestLeft = left*0.97;
                 foreach (Station c in pool)
@@ -125,7 +137,9 @@ namespace TheBusProject.Helpers
         {
             if (f.Coach.MinBayLength > to.GetMaxBayLength()) return "the bay at " + to.Profile.IATACode + " is too short for it";
             if (f.Coach.MinBayLength > from.GetMaxBayLength()) return "the bay at " + from.Profile.IATACode + " is too short for it";
-            if (Plan(f, from, to) == null) return "no way found with its range of " + DistanceFormatter(f.Coach.Range) + " and bay needs (" + DistanceFormatter(MathHelpers.GetDistance(from, to)) + " away)";
+            // the range the planner really uses, not the coach's full one: quoting the latter made the message
+            // contradict itself, saying no way was found with a range of 2,544 km for a trip of 2,496 km
+            if (Plan(f, from, to) == null) return "no way found: " + DistanceFormatter(MathHelpers.GetDistance(from, to)) + " away, and it can do " + DistanceFormatter(f.Coach.Range*0.92) + " between stops with a bay long enough for it";
             return null;
         }
 
@@ -170,8 +184,10 @@ namespace TheBusProject.Helpers
             string message;
             if (!Start(f, dep, out message, first.Time.TotalHours - 0.5))
             {
-                if (Warned.Add(key))
+                DateTime last;
+                if (!Warned.TryGetValue(key, out last) || last <= game.GameTime.Date.AddDays(-30))
                 {
+                    Warned[key] = game.GameTime.Date;
                     Post("No ferry trip possible", f.Name + " stands at " + f.CurrentPosition.Profile.IATACode + " but is scheduled from " + dep.Profile.IATACode + ". " + message + " It stays in the yard until that is fixed.");
                 }
                 return false;

@@ -898,6 +898,94 @@ static class VmTest
     ///     with whichever corridors a planner happened to open. Miles a departure in "vm play" came out at 164-186
     ///     on one run and 228-232 on the next from identical code, which is no basis for tuning a curve.
     /// </summary>
+
+    /// <summary>
+    ///     Loads the save named in TAP_SAVE and says, for every coach of the human carrier, whether anything is
+    ///     stopping it running: a route with no departures of its own, a grounding, a ferry it cannot make. The
+    ///     fleet screen shows "OnRoute" for any coach with a route attached, so all of those look alike there.
+    /// </summary>
+    static void SaveCheckProbe()
+    {
+        string name = Environment.GetEnvironmentVariable("TAP_SAVE");
+        Console.WriteLine("SAVE CHECK of " + name);
+        TheBusProject.Helpers.SerializedLoadSaveHelpers.LoadGame(name);
+
+        var game = TheBusProject.Models.General.GameObject.GetInstance();
+        var me = game.HumanCarrier;
+        Console.WriteLine("  game time " + game.GameTime.ToShortDateString() + ", carrier " + (me == null ? "none" : me.Profile.Name)
+                          + ", fleet " + (me == null ? 0 : me.Fleet.Count) + ", routes " + (me == null ? 0 : me.Routes.Count));
+        if (me == null) { Console.WriteLine("SAVE CHECK OK"); return; }
+
+        int silent = 0;
+        foreach (var f in me.Fleet.OrderBy(x => x.Name))
+        {
+            int entries = f.Routes.Sum(r => r.TimeTable.Entries.Count(e => e.Coach == f));
+            int anyEntries = f.Routes.Sum(r => r.TimeTable.Entries.Count);
+            string why = "";
+            if (f.Routes.Count == 0) why = "no route";
+            else if (entries == 0) why = "ROUTE BUT NO DEPARTURES OF ITS OWN (route has " + anyEntries + " in all)";
+            else if (f.GroundedToDate > game.GameTime) why = "grounded until " + f.GroundedToDate.ToShortDateString();
+            else if (f.FerryTo != null) why = "ferrying to " + f.FerryTo.Profile.IATACode + " until " + f.FerryUntil.ToShortDateString();
+            else if (f.Routes.All(r => r.StartDate > game.GameTime)) why = "every route starts later, first " + f.Routes.Min(r => r.StartDate).ToShortDateString();
+
+            if (why != "" || f.Coach.Flown == 0)
+            {
+                silent++;
+                Console.WriteLine(string.Format("  {0,-8} {1,-26} routes {2}  entries {3}  flown {4:#,0}  at {5}  home {6}  {7}",
+                                                f.Name, f.Coach.Type.Name, f.Routes.Count, entries, f.Coach.Flown,
+                                                f.CurrentPosition == null ? "?" : f.CurrentPosition.Profile.IATACode,
+                                                f.Homebase == null ? "?" : f.Homebase.Profile.IATACode, why));
+            }
+        }
+
+        Console.WriteLine("  " + silent + " of " + me.Fleet.Count + " coaches have run nothing or cannot run");
+
+        int days = 0;
+        int.TryParse(Environment.GetEnvironmentVariable("TAP_DAYS") ?? "0", out days);
+        if (days > 0)
+        {
+            var before = me.Fleet.ToDictionary(x => x, x => x.Coach.Flown);
+            for (int d = 0; d < days; d++) TheBusProject.Helpers.GameObjectHelpers.SimulateTurn();
+            Console.WriteLine("  after " + days + " days (now " + game.GameTime.ToShortDateString() + "):");
+            foreach (var f in me.Fleet.Where(x => before[x] == 0).OrderBy(x => x.Name))
+            {
+                Console.WriteLine(string.Format("    {0,-8} ran {1:#,0} km, now at {2}, routes {3}",
+                                                f.Name, f.Coach.Flown,
+                                                f.CurrentPosition == null ? "?" : f.CurrentPosition.Profile.IATACode, f.Routes.Count));
+            }
+
+            Console.WriteLine("SAVE CHECK OK");
+            return;
+        }
+
+        // A ferry that cannot be planned leaves no trace on the coach - BeforeTrips simply returns false again
+        // every day - so ask it directly what it would say for the ones standing still.
+        foreach (var f in me.Fleet.Where(x => x.Coach.Flown == 0 && x.Routes.Count > 0).OrderBy(x => x.Name))
+        {
+            var entries = f.Routes.SelectMany(r => r.TimeTable.Entries).Where(e => e.Coach == f).OrderBy(e => e.Time).ToList();
+            if (entries.Count == 0) continue;
+            var dep = entries.First().DepartureStation;
+            double km = f.CurrentPosition == null || dep == null ? -1 : TheBusProject.Helpers.MathHelpers.GetDistance(f.CurrentPosition, dep);
+            string message = "no departure station";
+            bool can = dep != null && TheBusProject.Helpers.FerryService.Start(f, dep, out message, entries.First().Time.TotalHours - 0.5);
+            Console.WriteLine(string.Format("  {0}: stands at {1}, first departure from {2}, {3:0} km away, last trip {4} -> ferry {5}{6}",
+                                            f.Name,
+                                            f.CurrentPosition == null ? "?" : f.CurrentPosition.Profile.IATACode,
+                                            dep == null ? "?" : dep.Profile.IATACode, km,
+                                            f.LastTripDate == DateTime.MinValue ? "never" : f.LastTripDate.ToShortDateString(),
+                                            can ? "possible" : "NOT POSSIBLE: ", can ? "" : message));
+        }
+        foreach (var r in me.Routes)
+        {
+            int ent = r.TimeTable.Entries.Count;
+            if (ent == 0)
+                Console.WriteLine(string.Format("  route {0}-{1} opened {2} has NO timetable entries at all",
+                                                r.Destination1.Profile.IATACode, r.Destination2.Profile.IATACode, r.StartDate.ToShortDateString()));
+        }
+
+        Console.WriteLine("SAVE CHECK OK");
+    }
+
     static void DemandFieldProbe()
     {
         var stations = TheBusProject.Models.Stations.Stations.GetAllStations();
@@ -6872,6 +6960,7 @@ static class VmTest
             if (Environment.GetCommandLineArgs().Contains("reputation")) { await ReputationTest(av); return; }
             if (Environment.GetCommandLineArgs().Contains("statistics")) { await StatisticsTest(av); return; }
             if (Environment.GetCommandLineArgs().Contains("stats")) { await StatsTest(av); return; }
+            if (Environment.GetCommandLineArgs().Contains("savecheck")) { SaveCheckProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("demandfield")) { DemandFieldProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("idle")) { IdleProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("mapanim")) { MapAnimTest(av); return; }
@@ -8141,13 +8230,42 @@ static class VmTest
                     bool carry = TheBusProject.Helpers.FerryService.BeforeTrips(ff, fEntries);
                     Console.WriteLine("  ran yesterday: may run " + carry + ", still at " + ff.CurrentPosition.Profile.IATACode + ", cost " + (fm - fa.Money).ToString("N0"));
                     if (!carry || ff.CurrentPosition != near || fa.Money != fm) { Console.WriteLine("  FAILED old behaviour"); Environment.Exit(1); }
-                    //too far for the coach
-                    var far = all.OrderByDescending(x => TheBusProject.Helpers.MathHelpers.GetDistance(x, dep)).First();
-                    ff.CurrentPosition = far; ff.LastTripDate = DateTime.MinValue;
-                    bool stuck = TheBusProject.Helpers.FerryService.BeforeTrips(ff, fEntries);
-                    Console.WriteLine("  too far (" + far.Profile.IATACode + ", " + TheBusProject.Helpers.MathHelpers.GetDistance(far, dep).ToString("N0") + " km, range " + ff.Coach.Type.Range.ToString("N0") + "): may run " + stuck + " | " + TheBusProject.Helpers.FerryService.GetBlocker(ff, far, dep));
-                    if (stuck) { Console.WriteLine("  FAILED should not run"); Environment.Exit(1); }
-                    ff.CurrentPosition = dep; ff.LastTripDate = DateTime.MinValue;
+                    // Further than one hop: it has to be planned over a stop on the way. This is the case that
+                    // was impossible for as long as the pool of stops asked for a bay of 1,000 - a runway length
+                    // in metres from the airline sim, where a station's bay is 12 to 15. No station passed, so
+                    // nothing could ever be planned over a stop, and a coach whose route started further than one
+                    // hop away stood in the yard for good. A player's save had four coaches that had not turned a
+                    // wheel in the seventeen months since they were bought, 2,496 km from the route they were on.
+                    double oneHop = ff.Coach.Type.Range*0.92;
+                    var overAStop = all.Where(x => x != dep && x.GetMaxBayLength() >= ff.Coach.Type.MinBayLength)
+                                       .Where(x => TheBusProject.Helpers.MathHelpers.GetDistance(x, dep) > oneHop
+                                                   && TheBusProject.Helpers.MathHelpers.GetDistance(x, dep) < oneHop*1.9)
+                                       .OrderBy(x => TheBusProject.Helpers.MathHelpers.GetDistance(x, dep)).FirstOrDefault();
+                    if (overAStop == null) { Console.WriteLine("  (nowhere needing a stop on the way, skipped)"); }
+                    else
+                    {
+                        double gap = TheBusProject.Helpers.MathHelpers.GetDistance(overAStop, dep);
+                        var overPlan = TheBusProject.Helpers.FerryService.Plan(ff, overAStop, dep);
+                        Console.WriteLine("  over a stop (" + overAStop.Profile.IATACode + ", " + gap.ToString("N0") + " km, " + oneHop.ToString("N0") + " km a hop): "
+                                          + (overPlan == null ? "NO PLAN" : string.Join(" - ", overPlan.Select(x => x.Profile.IATACode))));
+                        if (overPlan == null) { Console.WriteLine("  FAILED a ferry over a stop must be plannable"); Environment.Exit(1); }
+                        if (overPlan.Count < 2) { Console.WriteLine("  FAILED that plan should have a stop in it"); Environment.Exit(1); }
+                    }
+
+                    // genuinely impossible: a station whose bay is too short for this coach
+                    var tooSmall = all.FirstOrDefault(x => x.GetMaxBayLength() < ff.Coach.Type.MinBayLength);
+                    if (tooSmall == null) { Console.WriteLine("  (no station with too short a bay, skipped)"); }
+                    else
+                    {
+                        ff.CurrentPosition = tooSmall; ff.LastTripDate = DateTime.MinValue; ff.FerryTo = null;
+                        bool stuck = TheBusProject.Helpers.FerryService.BeforeTrips(ff, fEntries);
+                        string why = TheBusProject.Helpers.FerryService.GetBlocker(ff, tooSmall, dep);
+                        Console.WriteLine("  bay too short at " + tooSmall.Profile.IATACode + " (" + tooSmall.GetMaxBayLength() + " against " + ff.Coach.Type.MinBayLength + "): may run " + stuck + " | " + why);
+                        if (stuck) { Console.WriteLine("  FAILED should not run"); Environment.Exit(1); }
+                        if (why == null) { Console.WriteLine("  FAILED should say why"); Environment.Exit(1); }
+                    }
+
+                    ff.CurrentPosition = dep; ff.LastTripDate = DateTime.MinValue; ff.FerryTo = null;
                 }
             }
             {
