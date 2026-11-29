@@ -277,7 +277,8 @@ namespace TheBusProject.Helpers
                 lock (cached)
                 {
                     double hit;
-                    if (cached.Day == day && cached.Values.TryGetValue(key, out hit)) return hit;
+                    if (cached.Day == day && cached.Version == RouteIndex.Version
+                        && cached.Values.TryGetValue(key, out hit)) return hit;
                 }
             }
             long pfMiss = Profiler.Start();
@@ -287,9 +288,10 @@ namespace TheBusProject.Helpers
             {
                 lock (cached)
                 {
-                    if (cached.Day != day)
+                    if (cached.Day != day || cached.Version != RouteIndex.Version)
                     {
                         cached.Day = day;
+                        cached.Version = RouteIndex.Version;
                         cached.Values.Clear();
                     }
                     cached.Values[key] = v;
@@ -317,6 +319,15 @@ namespace TheBusProject.Helpers
         private sealed class DemandDay
         {
             public DateTime Day;
+
+            /// <summary>
+            ///     Which set of routes the figures were worked out from. Held because the sum skips a market that
+            ///     already has two nonstop routes, so opening one changes it: keyed by the day alone, the engine
+            ///     went on carrying the old number while the connections page, which works it out afresh, showed
+            ///     the new one. The test that says the two must agree caught it about one run in eight.
+            /// </summary>
+            public int Version;
+
             public readonly Dictionary<Tuple<Carrier, Station, Station, CoachClass.ClassType>, double> Values =
                 new Dictionary<Tuple<Carrier, Station, Station, CoachClass.ClassType>, double>();
         }

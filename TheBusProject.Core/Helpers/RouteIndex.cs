@@ -40,6 +40,12 @@ namespace TheBusProject.Helpers
             Interlocked.Increment(ref _version);
         }
 
+        /// <summary>
+        ///     Which set of routes the world is on. Anything that caches an answer worked out from the routes has
+        ///     to key it by this as well as by the day, or it will keep an answer from before a route was opened.
+        /// </summary>
+        public static int Version => Volatile.Read(ref _version);
+
         private static Snapshot Current()
         {
             var day = GameObject.GetInstance().GameTime.Date;
