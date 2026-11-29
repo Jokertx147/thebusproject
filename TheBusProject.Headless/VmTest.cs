@@ -5576,6 +5576,38 @@ static class VmTest
         // was being set (see PassengerHelpers.DemandScale). The band is wide on purpose: the exact figure moves
         // with the corridors the planner happens to pick, and what it is guarding against is the old behaviour,
         // where demand ran past every coach's seats and the player filled 85-94% whatever they did.
+        // How far a ticket carries someone, weighted by the people who bought one, which is how Greyhound's 344
+        // miles is reckoned. Until the figures stopped being wiped each January this could not be asked: a route
+        // with stops kept its passengers for life while every other route began again, so the long ones carried
+        // almost all the weight. Miles a departure, printed above, answers a different question - it is weighted
+        // by departures, so a short route running often pulls it down however long the network is.
+        {
+            double jpm = 0, jp = 0;
+            var pType = TheBusProject.Models.General.Statistics.StatisticsTypes.GetStatisticsType("Passengers");
+            foreach (var r in me.Routes)
+            {
+                var legs = r.HasStopovers
+                               ? r.Stopovers.SelectMany(x => x.Legs).Distinct().Cast<TheBusProject.Models.Routes.Route>().ToList()
+                               : new System.Collections.Generic.List<TheBusProject.Models.Routes.Route> {r};
+                foreach (var leg in legs)
+                {
+                    double pp = Convert.ToDouble(leg.Statistics.GetTotalValue(pType));
+                    if (pp <= 0) continue;
+                    jp += pp;
+                    jpm += pp*leg.GetDistance()*0.621371;
+                }
+            }
+
+            double jTickets = me.Routes.Sum(r => r.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.Tickets));
+            Console.WriteLine(string.Format("  a ticket carried someone {0:0} miles against Greyhound's 344, over {1:#,0} of them on {2} routes",
+                                            jp <= 0 ? 0 : jpm/jp, jp, me.Routes.Count));
+            // the yield printed year by year above divides the fares by an estimate of passenger miles - the
+            // fleet's miles times the average aboard - which assumes every trip equally full. This one divides
+            // them by the miles the passengers were actually counted over, so it is the one to trust.
+            Console.WriteLine(string.Format("  ${0:0.000} a passenger mile against Greyhound's $0.1112, on an average ticket of ${1:0} against its $38.26",
+                                            jpm <= 0 ? 0 : jTickets/jpm, jp <= 0 ? 0 : jTickets/jp));
+        }
+
         Console.WriteLine("  the last year filled " + (lastLoad*100).ToString("0") + "% of the seats (Greyhound 51.2%)");
         if (lastLoad > 0.80) fail("the last year filled " + (lastLoad*100).ToString("0") + "% of the seats: demand is outrunning the coaches again, so no fleet or fare choice can be got wrong");
         if (me.Routes.Count > 0 && lastLoad < 0.40) fail("the last year filled only " + (lastLoad*100).ToString("0") + "% of the seats, which no coach line survives");

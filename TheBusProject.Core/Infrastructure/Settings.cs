@@ -30,7 +30,13 @@ namespace TheBusProject.Infrastructure
             CurrencyShorten = true;
             Mode = ScreenMode.Windowed;
 
-            ClearStats = Intervals.Monthly;
+            // A route's passengers and seats are wiped when this fires, and it fired on the 1st of every month.
+            // That is why an established route would read "0 passengers carried, load factor no trips yet" on
+            // its own screen: not once, but twelve times a year. Over eight years of "vm play" the player's 24
+            // routes held 1,881 passengers between them against the 1,036,043 journeys they had sold that year.
+            // Nothing in the game needs the wipe - the AI judges a route by ConnectionService's monthly load,
+            // which is counted separately - so the figures are kept and the player can still clear them.
+            ClearStats = Intervals.Never;
             AutoSave = Intervals.Never;
         }
 
