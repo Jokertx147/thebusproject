@@ -97,8 +97,14 @@ namespace TheBusProject.Helpers
         {
             IEnumerable<Route> routes = Carriers.GetAllCarriers().SelectMany(a => a.Routes);
 
-            foreach (Route route in routes)
+            // legs and all: a route with stops keeps its figures on its legs, which are not in carrier.Routes,
+            // so clearing only the routes left those untouched for life while every other route began again
+            foreach (Route route in routes.ToList())
+            {
                 route.Statistics.Clear();
+                foreach (Route leg in route.Stopovers.SelectMany(s => s.Legs).Distinct())
+                    leg.Statistics.Clear();
+            }
         }
 
         //clears the statistics for all carriers

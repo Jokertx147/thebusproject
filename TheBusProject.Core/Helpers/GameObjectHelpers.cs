@@ -2847,7 +2847,15 @@ namespace TheBusProject.Helpers
                 SerializedLoadSaveHelpers.SaveGame("autosave");
             }
 
-            CarrierHelpers.ClearRoutesStatistics();
+            // A route's figures used to be wiped here, every 1 January. The carriers' were too once, and were
+            // changed to be kept by year for the same reason this is going: on 2 January every route a player
+            // owned read "0 passengers carried, load factor no trips yet", however long it had been running,
+            // and stayed that way until its next trip landed. The AI judges a route by ConnectionService's
+            // monthly load, which is counted separately and is unaffected by this.
+            //   It also never worked as intended. The legs of a route with stops are not in carrier.Routes, so
+            // they were never cleared: a service with stops kept its figures for life while every other route
+            // started again each year, and the two were shown side by side as though they meant the same thing.
+
             //updates holidays 
             GeneralHelpers.CreateHolidays(GameObject.GetInstance().GameTime.Year);
 

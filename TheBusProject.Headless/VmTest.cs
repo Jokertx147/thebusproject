@@ -904,6 +904,48 @@ static class VmTest
     ///     stopping it running: a route with no departures of its own, a grounding, a ferry it cannot make. The
     ///     fleet screen shows "OnRoute" for any coach with a route attached, so all of those look alike there.
     /// </summary>
+
+    /// <summary>
+    ///     What the planner is offered and what it picks, by distance. The demand is for a mean of 401 miles but a
+    ///     departure covers 175-232, and the daily-hours cap turned out not to be the cause, so this asks the
+    ///     suggestion engine itself: of everything it considered, how far away was it, and what did it reckon the
+    ///     route would earn a day. Candidates are the same every run for a given coach, so no averaging is needed.
+    /// </summary>
+    static void RouteScoreProbe()
+    {
+        string save = Environment.GetEnvironmentVariable("TAP_SAVE");
+        if (!string.IsNullOrEmpty(save)) TheBusProject.Helpers.SerializedLoadSaveHelpers.LoadGame(save);
+
+        var carrier = TheBusProject.Models.General.GameObject.GetInstance().HumanCarrier;
+        var coach = carrier.DeliveredFleet.FirstOrDefault(c => c.Routes.Count == 0)
+                    ?? carrier.DeliveredFleet.FirstOrDefault();
+        if (coach == null) { Console.WriteLine("no coach"); return; }
+
+        var all = TheBusProject.Helpers.RouteSuggestionService.For(carrier, coach, 5000);
+        Console.WriteLine("ROUTE SCORE for " + coach.Name + " (" + coach.Coach.Type.Name + ", range "
+                          + (coach.Coach.Type.Range*0.621371).ToString("N0") + " mi) from " + carrier.Profile.Name);
+        Console.WriteLine("  " + all.Count + " candidates survived the filters");
+
+        var bands = new[] {80, 160, 320, 480, 640, 800, int.MaxValue};
+        string[] labels = {"<80", "80-160", "160-320", "320-480", "480-640", "640-800", "800+"};
+        for (int i = 0; i < bands.Length; i++)
+        {
+            double low = i == 0 ? 0 : bands[i - 1];
+            var inBand = all.Where(x => x.Km*0.621371 >= low && x.Km*0.621371 < bands[i]).ToList();
+            if (inBand.Count == 0) { Console.WriteLine(string.Format("  {0,-8} none", labels[i])); continue; }
+            Console.WriteLine(string.Format("  {0,-8} {1,4} candidates, best ${2,9:#,0} a day, median ${3,8:#,0}",
+                                            labels[i], inBand.Count, inBand.Max(x => x.GainPerDay),
+                                            inBand.OrderBy(x => x.GainPerDay).ElementAt(inBand.Count/2).GainPerDay));
+        }
+
+        Console.WriteLine("  the ten it would offer:");
+        foreach (var s in all.OrderByDescending(x => x.GainPerDay).Take(10))
+            Console.WriteLine(string.Format("    {0,-9} {1,5:0} mi, ${2,9:#,0} a day, demand {3,5:0} a day",
+                                            s.Name, s.Km*0.621371, s.GainPerDay, s.DailyDemand));
+
+        Console.WriteLine("ROUTE SCORE OK");
+    }
+
     static void SaveCheckProbe()
     {
         string name = Environment.GetEnvironmentVariable("TAP_SAVE");
@@ -1040,6 +1082,48 @@ static class VmTest
                                                     e.Coach == null ? "NONE" : e.Coach.Name));
                 }
             }
+        }
+
+        // What a ticket here actually buys, weighted by the people who bought one, which is how Greyhound's 344
+        // miles is reckoned. "Miles a departure" is weighted by departures instead, so a short route running
+        // often drags it down however long the network's routes are - the planner's own suggestions for this
+        // save are all 451 to 643 miles.
+        {
+            double paxMiles = 0, pax = 0;
+            var pType = TheBusProject.Models.General.Statistics.StatisticsTypes.GetStatisticsType("Passengers");
+            foreach (var r in me.Routes)
+            {
+                var legs = r.HasStopovers
+                               ? r.Stopovers.SelectMany(x => x.Legs).Distinct().Cast<TheBusProject.Models.Routes.Route>().ToList()
+                               : new System.Collections.Generic.List<TheBusProject.Models.Routes.Route> {r};
+                foreach (var leg in legs)
+                {
+                    double p = Convert.ToDouble(leg.Statistics.GetTotalValue(pType));
+                    if (p <= 0) continue;
+                    pax += p;
+                    paxMiles += p*leg.GetDistance()*0.621371;
+                }
+            }
+
+            Console.WriteLine(string.Format("  a ticket carried someone {0:0} miles on average, over {1:#,0} of them, against Greyhound's 344",
+                                            pax <= 0 ? 0 : paxMiles/pax, pax));
+
+            int withPax = 0, without = 0;
+            foreach (var r in me.Routes)
+            {
+                double p = r.GetTotalStatistic(pType);
+                if (p > 0) withPax++; else without++;
+            }
+
+            Console.WriteLine("  routes with a passenger figure: " + withPax + ", without: " + without + " of " + me.Routes.Count);
+            foreach (var r in me.Routes.OrderByDescending(x => x.GetTotalStatistic(pType)).Take(5))
+                Console.WriteLine(string.Format("    {0}-{1} {2:#,0} mi: {3:#,0} passengers, balance {4:#,0}",
+                                                r.Destination1.Profile.IATACode, r.Destination2.Profile.IATACode,
+                                                r.GetDistance()*0.621371, r.GetTotalStatistic(pType), r.Balance));
+
+            double tickets = me.Routes.Sum(r => r.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.Tickets));
+            Console.WriteLine(string.Format("  ${0:0.000} a passenger mile against Greyhound's $0.1112, on an average ticket of ${1:0} against its $38.26",
+                                            paxMiles <= 0 ? 0 : tickets/paxMiles, pax <= 0 ? 0 : tickets/pax));
         }
 
         Console.WriteLine("SAVE CHECK OK");
@@ -7046,6 +7130,7 @@ static class VmTest
             if (Environment.GetCommandLineArgs().Contains("reputation")) { await ReputationTest(av); return; }
             if (Environment.GetCommandLineArgs().Contains("statistics")) { await StatisticsTest(av); return; }
             if (Environment.GetCommandLineArgs().Contains("stats")) { await StatsTest(av); return; }
+            if (Environment.GetCommandLineArgs().Contains("routescore")) { RouteScoreProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("savecheck")) { SaveCheckProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("demandfield")) { DemandFieldProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("idle")) { IdleProbe(); return; }
