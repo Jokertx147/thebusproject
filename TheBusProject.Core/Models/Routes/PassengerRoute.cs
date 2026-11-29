@@ -117,8 +117,8 @@ namespace TheBusProject.Models.Routes
 
         private double GetIncomePerPassenger()
         {
-            double totalPassengers =
-                Convert.ToDouble(Statistics.GetTotalValue(StatisticsTypes.GetStatisticsType("Passengers")));
+            // legs and all, or a route with stops divides its balance by nothing
+            double totalPassengers = GetTotalStatistic(StatisticsTypes.GetStatisticsType("Passengers"));
 
             return Balance/totalPassengers;
         }

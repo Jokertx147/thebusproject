@@ -299,6 +299,26 @@ namespace TheBusProject.Models.Routes
             return Invoices;
         }
 
+        /// <summary>
+        ///     A statistic for the whole service, legs and all. On a route with stops the trips run on the legs,
+        ///     not on the route the player opened, so everything lands on those and the route itself keeps a set
+        ///     of zeroes for ever. Money already added up this way (see below); passengers and seats did not, so
+        ///     a service that had carried 55,000 people and earned two million dollars read "0 passengers
+        ///     carried, load factor no trips yet" on its own screen from the day it opened.
+        ///     A passenger riding through counts on each leg it rides, so this is passenger-legs rather than
+        ///     people. The load factor is unharmed by that, taking seats the same way.
+        /// </summary>
+        public double GetTotalStatistic(Models.General.Statistics.StatisticsType type)
+        {
+            if (HasStopovers)
+            {
+                return Stopovers.SelectMany(s => s.Legs).Distinct()
+                                .Sum(l => Convert.ToDouble(l.Statistics.GetTotalValue(type)));
+            }
+
+            return Convert.ToDouble(Statistics.GetTotalValue(type));
+        }
+
         //returns invoices amount for a specific type for a route
         public double GetRouteInvoiceAmount(Invoice.InvoiceType type)
         {

@@ -326,9 +326,10 @@ namespace TheBusProject.Presentation
             double passengers = 0, capacity = 0;
             try
             {
-                passengers = Convert.ToDouble(
-                    _route.Statistics.GetTotalValue(StatisticsTypes.GetStatisticsType("Passengers")));
-                capacity = Convert.ToDouble(_route.Statistics.GetTotalValue(StatisticsTypes.GetStatisticsType("Capacity")));
+                // legs and all: on a route with stops the trips run on the legs, and reading only this route's
+                // own figures showed 0 carried and "no trips yet" on a service that had been running for a year
+                passengers = _route.GetTotalStatistic(StatisticsTypes.GetStatisticsType("Passengers"));
+                capacity = _route.GetTotalStatistic(StatisticsTypes.GetStatisticsType("Capacity"));
             }
             catch (Exception)
             {
@@ -338,7 +339,8 @@ namespace TheBusProject.Presentation
             string load = capacity > 0 ? string.Format("{0:0}%", 100 * passengers / capacity) : "no trips yet";
             Numbers = string.Format(
                 "{0}  |  {1:0} {2} carried  |  load factor {3}  |  profit {4}",
-                DistanceFormatter.Km(_route.GetDistance()), passengers, "passengers", load, Money(_route.Balance));
+                DistanceFormatter.Km(_route.GetDistance()), passengers,
+                _route.HasStopovers ? "passengers, counting each leg they ride," : "passengers", load, Money(_route.Balance));
 
             var coaches = _route.GetCoaches();
             CoachText = coaches.Count == 0

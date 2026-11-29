@@ -978,9 +978,68 @@ static class VmTest
         foreach (var r in me.Routes)
         {
             int ent = r.TimeTable.Entries.Count;
-            if (ent == 0)
-                Console.WriteLine(string.Format("  route {0}-{1} opened {2} has NO timetable entries at all",
-                                                r.Destination1.Profile.IATACode, r.Destination2.Profile.IATACode, r.StartDate.ToShortDateString()));
+            double pax = 0, cap = 0;
+            try
+            {
+                pax = Convert.ToDouble(r.Statistics.GetTotalValue(TheBusProject.Models.General.Statistics.StatisticsTypes.GetStatisticsType("Passengers")));
+                cap = Convert.ToDouble(r.Statistics.GetTotalValue(TheBusProject.Models.General.Statistics.StatisticsTypes.GetStatisticsType("Capacity")));
+            }
+            catch (Exception) { }
+
+            double aggPax = r.GetTotalStatistic(TheBusProject.Models.General.Statistics.StatisticsTypes.GetStatisticsType("Passengers"));
+            double aggCap = r.GetTotalStatistic(TheBusProject.Models.General.Statistics.StatisticsTypes.GetStatisticsType("Capacity"));
+            if (ent > 0 && cap == 0 && aggCap > 0)
+                Console.WriteLine(string.Format("  route {0}-{1}: own figures say nothing, legs and all say {2:#,0} carried of {3:#,0} seats ({4:0}% full), profit {5:#,0}",
+                                                r.Destination1.Profile.IATACode, r.Destination2.Profile.IATACode, aggPax, aggCap, 100*aggPax/aggCap, r.Balance));
+
+            if (ent == 0 || (cap == 0 && aggCap == 0))
+                Console.WriteLine(string.Format("  route {0}-{1} {2:#,0} mi opened {3}: {4} entries, {5} coach(es), carried {6:#,0} of {7:#,0} seats{8}",
+                                                r.Destination1.Profile.IATACode, r.Destination2.Profile.IATACode,
+                                                r.GetDistance()*0.621371, r.StartDate.ToShortDateString(), ent, r.GetCoaches().Count, pax, cap,
+                                                ent == 0 ? "  <- NOTHING SCHEDULED" : "  <- scheduled but no trip has ever finished"));
+
+            if (ent > 0 && cap == 0)
+            {
+                foreach (var c in r.GetCoaches())
+                {
+                    Console.WriteLine(string.Format("      {0}: flown {1:#,0} km, at {2}, home {3}, {4} route(s), trip {5}, grounded to {6}, ferry {7}",
+                                                    c.Name, c.Coach.Flown,
+                                                    c.CurrentPosition == null ? "?" : c.CurrentPosition.Profile.IATACode,
+                                                    c.Homebase == null ? "?" : c.Homebase.Profile.IATACode,
+                                                    c.Routes.Count,
+                                                    c.CurrentTrip == null ? "none" : c.CurrentTrip.Entry.TimeTable.Route.Destination1.Profile.IATACode + "-" + c.CurrentTrip.Entry.TimeTable.Route.Destination2.Profile.IATACode + " landing " + c.CurrentTrip.ExpectedLanding.ToShortDateString(),
+                                                    c.GroundedToDate.ToShortDateString(),
+                                                    c.FerryTo == null ? "none" : c.FerryTo.Profile.IATACode + " until " + c.FerryUntil.ToShortDateString()));
+                }
+
+                Console.WriteLine(string.Format("      route season {0}, current season {1}, has stopovers {2}, type {3}",
+                                                r.Season,
+                                                TheBusProject.Helpers.GeneralHelpers.GetSeason(game.GameTime),
+                                                r.HasStopovers, r.Type));
+                foreach (var c in r.GetCoaches())
+                    Console.WriteLine(string.Format("      {0} status {1}, covered until {2}, has route {3}",
+                                                    c.Name, c.Status, c.CoveredUntil.ToShortDateString(), c.HasRoute));
+                foreach (var leg in r.Stopovers.SelectMany(x => x.Legs))
+                {
+                    double lp = 0, lc = 0;
+                    try
+                    {
+                        lp = Convert.ToDouble(leg.Statistics.GetTotalValue(TheBusProject.Models.General.Statistics.StatisticsTypes.GetStatisticsType("Passengers")));
+                        lc = Convert.ToDouble(leg.Statistics.GetTotalValue(TheBusProject.Models.General.Statistics.StatisticsTypes.GetStatisticsType("Capacity")));
+                    }
+                    catch (Exception) { }
+
+                    Console.WriteLine(string.Format("      LEG {0}-{1}: carried {2:#,0} of {3:#,0} seats, balance {4:#,0}",
+                                                    leg.Destination1.Profile.IATACode, leg.Destination2.Profile.IATACode, lp, lc, leg.Balance));
+                }
+
+                foreach (var e in r.TimeTable.Entries.Take(8))
+                {
+                    Console.WriteLine(string.Format("      entry {0} {1} to {2}, coach {3}",
+                                                    e.Day, e.Time, e.Destination == null ? "?" : e.Destination.Station.Profile.IATACode,
+                                                    e.Coach == null ? "NONE" : e.Coach.Name));
+                }
+            }
         }
 
         Console.WriteLine("SAVE CHECK OK");
