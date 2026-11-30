@@ -5067,15 +5067,28 @@ static class VmTest
                 else Console.WriteLine("    " + g.GameTime.Year + ": could not open " + best.Name + ": " + plan.Status);
             }
 
+            // Every month of the year, not just the one the year happens to end on. MonthLoad is a single
+            // month's figure, so sampling it once in December reported one month and called it the year: over
+            // 26 runs that single month ranged from 47% to 78% and tripped the 80% ceiling below on CI while
+            // the same build sat at 55-69% here. Twelve samples measure what the line already claimed to say.
+            double loadSum = 0;
+            int loadMonths = 0;
             for (int m = 0; m < 12; m++)
             {
                 int month = g.GameTime.Month;
                 while (g.GameTime.Month == month) TheBusProject.Helpers.GameObjectHelpers.SimulateTurn();
                 worstCash = Math.Min(worstCash, me.Money);
+
+                var open = me.Routes.Where(r => r is TheBusProject.Models.Routes.PassengerRoute).ToList();
+                if (open.Count > 0)
+                {
+                    loadSum += open.Average(r => TheBusProject.Helpers.ConnectionService.MonthLoad(r));
+                    loadMonths++;
+                }
             }
 
             var routes = me.Routes.Where(r => r is TheBusProject.Models.Routes.PassengerRoute).ToList();
-            double load = routes.Count == 0 ? 0 : routes.Average(r => TheBusProject.Helpers.ConnectionService.MonthLoad(r));
+            double load = loadMonths == 0 ? 0 : loadSum/loadMonths;
             lastLoad = load;
             var last = g.GameTime.AddMonths(-1);
             double revenue = me.GetInvoicesAmountMonth(last.Year, last.Month, TheBusProject.Models.General.Finances.Invoice.InvoiceType.Tickets);
