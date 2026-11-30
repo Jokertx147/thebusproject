@@ -236,9 +236,11 @@ namespace TheBusProject.Desktop.Views
             }
             else
             {
-                // nothing of your own on the map yet: the country the game is played in, rather than the whole globe
-                double[] nw = WorldMapViewModel.Project(49.6, -125.5);
-                double[] se = WorldMapViewModel.Project(24.0, -66.5);
+                // nothing of your own on the map yet: the countries the game is played in, rather than the
+                // whole globe. The north edge is Prince George and Edmonton, the two highest stations in
+                // Canada at about 54N; the east edge is Charlottetown and Halifax.
+                double[] nw = WorldMapViewModel.Project(55.0, -125.5);
+                double[] se = WorldMapViewModel.Project(24.0, -60.0);
                 _cx = (nw[0] + se[0]) / 2;
                 _cy = (nw[1] + se[1]) / 2;
                 double need = Math.Min(Bounds.Width / Math.Max(0.05, (se[0] - nw[0]) * 1.1),
