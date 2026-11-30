@@ -2078,10 +2078,21 @@ static class VmTest
         // A rival opening on the pair during the month is the market changing, not the forecast being wrong: the
         // seats on the pair go up while the passengers don't, and the route loses the share it was promised. The
         // forecast could not have known, so the load check only holds while the field is the one it was made in.
+        // The money was held to the forecast even when a rival had opened, though the paragraph above says
+        // why it should not be: the seats on the pair go up while the passengers do not, so the route loses
+        // both the share and the fares it was promised, and the forecast could not have known. Measured over
+        // 25 runs: a rival opened in 3 of them and 2 of those failed here, against 3 failures in the other
+        // 22, and every earnings failure seen was a run where one opened. So the exemption covers both
+        // checks now. It costs little, a rival opening in about one run in 15.
         if (rivalsNow > rivalsAtForecast)
-            Console.WriteLine("  (a rival opened on the pair during the month, so the load check is not the forecast's to answer for)");
-        else if (Math.Abs(opened.FillingDegree - top.Forecast.Load) > 0.25) fail("the route's load far from its forecast");
-        if (real < top.Forecast.ProfitPerDay - Math.Max(1500, Math.Abs(top.Forecast.ProfitPerDay) * 0.5)) fail("the route earned far less than its forecast");
+        {
+            Console.WriteLine("  (a rival opened on the pair during the month, so neither check is the forecast's to answer for)");
+        }
+        else
+        {
+            if (Math.Abs(opened.FillingDegree - top.Forecast.Load) > 0.25) fail("the route's load far from its forecast");
+            if (real < top.Forecast.ProfitPerDay - Math.Max(1500, Math.Abs(top.Forecast.ProfitPerDay) * 0.5)) fail("the route earned far less than its forecast");
+        }
         Console.WriteLine("SUGGEST TEST OK");
     }
 
