@@ -1163,11 +1163,23 @@ static class VmTest
         Console.WriteLine("  bought " + me.Fleet.Count + " coach(es)");
 
         // open the best route each idle coach is offered, keeping the forecast it was opened on
-        var opened = new System.Collections.Generic.List<(TheBusProject.Models.Routes.Route Route, double Load, double Profit, int Rivals, double Km)>();
+        var opened = new System.Collections.Generic.List<(TheBusProject.Models.Routes.Route Route, double Load, double Profit, int Rivals, double Km, int Trips)>();
+        // TAP_PAIR=SAT-AUS keeps only that pair, so one badly forecast route can be looked at on its own:
+        // the worst two misses in a 96-route sample were both SAT-AUS, 118 km, forecast 91% against 27% run
+        // and 62% against 19%, each taking about a fifth of the money it was promised.
+        var only = (Environment.GetEnvironmentVariable("TAP_PAIR") ?? "").Split('-');
         for (int guard = 0; guard < want + 4; guard++)
         {
             var sv = TheBusProject.Helpers.RouteSuggestionService.ForIdle(me);
-            var best = sv.SelectMany(x => x.Value).OrderByDescending(x => x.NetPerDay).FirstOrDefault();
+            var all2 = sv.SelectMany(x => x.Value).ToList();
+            // the pair is only offered once both its towns are served, so this prefers it when it appears
+            // rather than filtering from the first pick - which opened nothing at all, the network never
+            // growing far enough to reach it
+            var best = (only.Length == 2
+                            ? all2.FirstOrDefault(x => (x.From.Profile.IATACode == only[0] && x.To.Profile.IATACode == only[1])
+                                                       || (x.From.Profile.IATACode == only[1] && x.To.Profile.IATACode == only[0]))
+                            : null)
+                       ?? all2.OrderByDescending(x => x.NetPerDay).FirstOrDefault();
             if (best == null) break;
             var plan = new RouteSuggestionsViewModel(() => { }, (a, b, f) => { });
             if (!plan.Open(best)) break;
@@ -1175,7 +1187,8 @@ static class VmTest
                                                   || (x.Destination1 == best.To && x.Destination2 == best.From));
             if (r == null) break;
             opened.Add((r, best.Forecast.Load, best.Forecast.ProfitPerDay,
-                        TheBusProject.Helpers.CompetitorService.RivalRoutes(r).Count(), best.Km));
+                        TheBusProject.Helpers.CompetitorService.RivalRoutes(r).Count(), best.Km,
+                        best.Forecast.RoundTrips));
         }
 
         Console.WriteLine("  opened " + opened.Count + " route(s); running a month");
@@ -1183,7 +1196,7 @@ static class VmTest
         for (int i = 0; i < 35; i++) TheBusProject.Helpers.GameObjectHelpers.SimulateTurn();
         double days = (g.GameTime - start).TotalDays - 5;
 
-        Console.WriteLine("  route                              km  forecast   ran   diff  rivals then/now  forecast $/day   ran $/day");
+        Console.WriteLine("  route                              km  trips/day  seats  forecast   ran   diff  forecast $/day   ran $/day");
         var quiet = new System.Collections.Generic.List<double>();
         var all = new System.Collections.Generic.List<double>();
         foreach (var o in opened)
@@ -1191,9 +1204,11 @@ static class VmTest
             double ran = o.Route.FillingDegree;
             int now = TheBusProject.Helpers.CompetitorService.RivalRoutes(o.Route).Count();
             double cash = days <= 0 ? 0 : o.Route.GetBalance(start.AddDays(5), g.GameTime)/days;
-            Console.WriteLine(string.Format("  {0,-30} {1,5:0} {2,8:0}% {3,5:0}% {4,6:0}%        {5}/{6}      {7,10:0}  {8,10:0}",
+            int ranTrips = o.Route.TimeTable.Entries.Count(e => e.Day == DayOfWeek.Monday);
+            int seats = o.Route.GetCoaches().Sum(c => c.Coach.GetTotalSeatCapacity());
+            Console.WriteLine(string.Format("  {0,-30} {1,5:0} {2,5}/{3,-4} {4,6} {5,8:0}% {6,5:0}% {7,6:0}%  {8,10:0}  {9,10:0}",
                                             (o.Route.Destination1.Profile.IATACode + "-" + o.Route.Destination2.Profile.IATACode),
-                                            o.Km, o.Load*100, ran*100, (ran - o.Load)*100, o.Rivals, now, o.Profit, cash));
+                                            o.Km, o.Trips*2, ranTrips, seats, o.Load*100, ran*100, (ran - o.Load)*100, o.Profit, cash));
             all.Add(ran - o.Load);
             if (now == o.Rivals) quiet.Add(ran - o.Load);
         }
