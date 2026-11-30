@@ -1129,6 +1129,90 @@ static class VmTest
         Console.WriteLine("SAVE CHECK OK");
     }
 
+    /// <summary>
+    ///     What the forecast says a route will fill against what it fills. The forecast carries
+    ///     min(demand, seats) on every trip, where a real week turns people away on the busy days and runs
+    ///     half empty on the quiet ones, so it should read high - two routes measured by hand came out 97%
+    ///     forecast against 77% run and 100% against 84%, with the money within 4% both times. Two routes
+    ///     are not a study, and the suggestion test's load check still trips about once in eleven runs on
+    ///     routes no rival ever entered. This opens as many routes as the player can afford coaches for,
+    ///     runs a month, and prints the pair for each, so a correction can be read off a sample instead of
+    ///     guessed. Takes TAP_ROUTES (how many coaches to buy, default 8).
+    /// </summary>
+    static void LoadBiasProbe(CarrierViewModel av)
+    {
+        Console.WriteLine("LOAD BIAS PROBE");
+        var g = TheBusProject.Models.General.GameObject.GetInstance();
+        var me = g.HumanCarrier;
+        int want = 8;
+        int.TryParse(Environment.GetEnvironmentVariable("TAP_ROUTES"), out var env);
+        if (env > 0) want = env;
+
+        var mk = av.Market;
+        for (int i = 0; i < want; i++)
+        {
+            var afford = mk.Coach.Where(c => c.Coach.GetPrice() < me.Money*0.1).OrderByDescending(c => c.Coach.GetTotalSeatCapacity()).ToList();
+            if (afford.Count == 0) break;
+            mk.Selected = afford[0];
+            if (mk.Homebase == null) break;
+            mk.BuyCommand.Execute(null);
+            av.Refresh();
+        }
+
+        foreach (var f in me.Fleet) if (f.Drivers.Count < f.Coach.Type.DriverCrew) TheBusProject.Helpers.CarrierHelpers.HireCoachDrivers(f);
+        Console.WriteLine("  bought " + me.Fleet.Count + " coach(es)");
+
+        // open the best route each idle coach is offered, keeping the forecast it was opened on
+        var opened = new System.Collections.Generic.List<(TheBusProject.Models.Routes.Route Route, double Load, double Profit, int Rivals, double Km)>();
+        for (int guard = 0; guard < want + 4; guard++)
+        {
+            var sv = TheBusProject.Helpers.RouteSuggestionService.ForIdle(me);
+            var best = sv.SelectMany(x => x.Value).OrderByDescending(x => x.NetPerDay).FirstOrDefault();
+            if (best == null) break;
+            var plan = new RouteSuggestionsViewModel(() => { }, (a, b, f) => { });
+            if (!plan.Open(best)) break;
+            var r = me.Routes.FirstOrDefault(x => (x.Destination1 == best.From && x.Destination2 == best.To)
+                                                  || (x.Destination1 == best.To && x.Destination2 == best.From));
+            if (r == null) break;
+            opened.Add((r, best.Forecast.Load, best.Forecast.ProfitPerDay,
+                        TheBusProject.Helpers.CompetitorService.RivalRoutes(r).Count(), best.Km));
+        }
+
+        Console.WriteLine("  opened " + opened.Count + " route(s); running a month");
+        var start = g.GameTime;
+        for (int i = 0; i < 35; i++) TheBusProject.Helpers.GameObjectHelpers.SimulateTurn();
+        double days = (g.GameTime - start).TotalDays - 5;
+
+        Console.WriteLine("  route                              km  forecast   ran   diff  rivals then/now  forecast $/day   ran $/day");
+        var quiet = new System.Collections.Generic.List<double>();
+        var all = new System.Collections.Generic.List<double>();
+        foreach (var o in opened)
+        {
+            double ran = o.Route.FillingDegree;
+            int now = TheBusProject.Helpers.CompetitorService.RivalRoutes(o.Route).Count();
+            double cash = days <= 0 ? 0 : o.Route.GetBalance(start.AddDays(5), g.GameTime)/days;
+            Console.WriteLine(string.Format("  {0,-30} {1,5:0} {2,8:0}% {3,5:0}% {4,6:0}%        {5}/{6}      {7,10:0}  {8,10:0}",
+                                            (o.Route.Destination1.Profile.IATACode + "-" + o.Route.Destination2.Profile.IATACode),
+                                            o.Km, o.Load*100, ran*100, (ran - o.Load)*100, o.Rivals, now, o.Profit, cash));
+            all.Add(ran - o.Load);
+            if (now == o.Rivals) quiet.Add(ran - o.Load);
+        }
+
+        Action<string, System.Collections.Generic.List<double>> report = (label, v) =>
+            {
+                if (v.Count == 0) { Console.WriteLine("  " + label + ": none"); return; }
+                // every figure here is (what it ran) minus (what was forecast), in points of load: positive
+                // means the route filled better than it was promised
+                var s = v.OrderBy(x => x).ToList();
+                Console.WriteLine(string.Format("  {0}: n {1}, ran-minus-forecast mean {2:+0.0;-0.0} points, median {3:+0.0;-0.0}, from {4:+0.0;-0.0} to {5:+0.0;-0.0}, over forecast in {6} of them",
+                                                label, s.Count, v.Average()*100, s[s.Count/2]*100, s[0]*100, s[s.Count - 1]*100,
+                                                v.Count(x => x > 0)));
+            };
+        report("every route", all);
+        report("no rival joined", quiet);
+        Console.WriteLine("LOAD BIAS OK");
+    }
+
     static void DemandFieldProbe()
     {
         var stations = TheBusProject.Models.Stations.Stations.GetAllStations();
@@ -7203,6 +7287,7 @@ static class VmTest
             if (Environment.GetCommandLineArgs().Contains("routescore")) { RouteScoreProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("savecheck")) { SaveCheckProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("demandfield")) { DemandFieldProbe(); return; }
+            if (Environment.GetCommandLineArgs().Contains("loadbias")) { LoadBiasProbe(av); return; }
             if (Environment.GetCommandLineArgs().Contains("idle")) { IdleProbe(); return; }
             if (Environment.GetCommandLineArgs().Contains("mapanim")) { MapAnimTest(av); return; }
             if (Environment.GetCommandLineArgs().Contains("aicheck")) { AiCheckProbe(); return; }
