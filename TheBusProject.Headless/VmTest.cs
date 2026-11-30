@@ -5034,6 +5034,7 @@ static class VmTest
         int boughtAll = 0, openedAll = 0, noSuggestion = 0, emptyButWorked = 0;
 
         double lastLoad = 0;
+        var yearLoads = new System.Collections.Generic.List<double>();
         for (int y = 0; y < years; y++)
         {
             // spend what can be spared on another coach and another route, the way a player would
@@ -5090,6 +5091,7 @@ static class VmTest
             var routes = me.Routes.Where(r => r is TheBusProject.Models.Routes.PassengerRoute).ToList();
             double load = loadMonths == 0 ? 0 : loadSum/loadMonths;
             lastLoad = load;
+            if (routes.Count > 0) yearLoads.Add(load);
             var last = g.GameTime.AddMonths(-1);
             double revenue = me.GetInvoicesAmountMonth(last.Year, last.Month, TheBusProject.Models.General.Finances.Invoice.InvoiceType.Tickets);
             int alive = TheBusProject.Models.Carriers.Carriers.GetAllCarriers().Count(c => c != me);
@@ -5621,8 +5623,20 @@ static class VmTest
                                             jpm <= 0 ? 0 : jTickets/jpm, jp <= 0 ? 0 : jTickets/jp));
         }
 
-        Console.WriteLine("  the last year filled " + (lastLoad*100).ToString("0") + "% of the seats (Greyhound 51.2%)");
-        if (lastLoad > 0.80) fail("the last year filled " + (lastLoad*100).ToString("0") + "% of the seats: demand is outrunning the coaches again, so no fleet or fare choice can be got wrong");
+        // What this is guarding against is the old behaviour, where demand ran past every coach's seats and
+        // the player filled 85-94% whatever they did, so no fleet or fare choice could be got wrong. The
+        // ceiling used to sit on the last year alone, and that cannot tell the fault from the weather: over
+        // 30 runs the last year ranged 57-87% and would have failed 2 of them, which is where four CI runs
+        // in a row on four different assertions came from. The leanest year of a run separates them cleanly.
+        // It ranged 45-77% over the same 30 runs, median 58, so a run whose every year is over 80% is the
+        // fault and not a world that happened to stay busy. A first year over 80% is ordinary and is not
+        // counted on its own: a small fleet on the best corridor it can find filled 75-94% in all 30.
+        double leanest = yearLoads.Count == 0 ? 0 : yearLoads.Min();
+        Console.WriteLine("  the last year filled " + (lastLoad*100).ToString("0") + "% of the seats, the leanest year "
+                          + (leanest*100).ToString("0") + "% (Greyhound 51.2%)");
+        if (yearLoads.Count > 1 && leanest > 0.80)
+            fail("every year of the run filled over 80% of the seats (leanest " + (leanest*100).ToString("0")
+                 + "%): demand is outrunning the coaches again, so no fleet or fare choice can be got wrong");
         if (me.Routes.Count > 0 && lastLoad < 0.40) fail("the last year filled only " + (lastLoad*100).ToString("0") + "% of the seats, which no coach line survives");
 
         // A coach on a route that has never turned a wheel. This is the shape of a whole class of fault rather
