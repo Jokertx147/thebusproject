@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<carrier>
+  <profile name="Acadian Lines" iata="AL" color="Green" country="113" CEO="Ronald Doucet" mentality="Safe"
+           market="Regional" preferedstation="YQM">
+    <narrative narrative="The Maritimes, from Moncton out across New Brunswick, Nova Scotia and the Island, and north to meet the Quebec buses at Riviere-du-Loup." />
+  </profile>
+  <info real="True" from="1947" to="2012"></info>
+  <startdata>
+    <random_routes>
+      <routes origin="YQM" destinations="5" minimumsize="VerySmall">
+        <countries>
+          <country value="113"></country>
+        </countries>
+      </routes>
+    </random_routes>
+    <coaches>
+      <coach type="MCI 102DL3" early="2" late="1"></coach>
+      <coach type="MCI D4500" early="2" late="1"></coach>
+      <coach type="Prevost Le Mirage XLII" early="0" late="1"></coach>
+    </coaches>
+  </startdata>
+</carrier>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<carrier>
+  <profile name="Coach Canada" iata="CC" color="Orange" country="113" CEO="Jean-Pierre Laflamme" mentality="Moderate"
+           market="Regional" preferedstation="YTO">
+    <narrative narrative="Trentway-Wagar under its newer name, working the Niagara, Toronto and Montreal triangle where the people are." />
+  </profile>
+  <info real="True" from="1995" to="2199"></info>
+  <startdata>
+    <random_routes>
+      <routes origin="YTO" destinations="6" minimumsize="Medium">
+        <countries>
+          <country value="113"></country>
+        </countries>
+      </routes>
+    </random_routes>
+    <coaches>
+      <coach type="MCI 102DL3" early="2" late="1"></coach>
+      <coach type="Van Hool T2145" early="2" late="2"></coach>
+      <coach type="MCI J4500" early="0" late="2"></coach>
+    </coaches>
+  </startdata>
+</carrier>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<carrier>
+  <profile name="Greyhound Canada" iata="GC" color="DarkBlue" country="113" CEO="Stuart Kendrick" mentality="Aggressive"
+           market="Domestic" preferedstation="YYC">
+    <narrative narrative="The national carrier, running the Trans-Canada from the Rockies to the Lakehead and down into Ontario, with the parcel express that pays for half of it." />
+  </profile>
+  <info real="True" from="1929" to="2021"></info>
+  <startdata>
+    <random_routes>
+      <routes origin="YYC" destinations="9" minimumsize="Small">
+        <countries>
+          <country value="113"></country>
+        </countries>
+      </routes>
+    </random_routes>
+    <coaches>
+      <coach type="MCI 102DL3" early="3" late="1"></coach>
+      <coach type="MCI D4500" early="3" late="3"></coach>
+      <coach type="MCI J4500" early="0" late="4"></coach>
+    </coaches>
+  </startdata>
+</carrier>

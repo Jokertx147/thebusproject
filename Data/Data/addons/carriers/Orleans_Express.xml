@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<carrier>
+  <profile name="Orleans Express" iata="OE" color="Yellow" country="113" CEO="Marc Bergeron" mentality="Safe"
+           market="Regional" preferedstation="YMQ">
+    <narrative narrative="Quebec's own line, Montreal to Quebec City and on down the south shore to the Gaspe, in French." />
+  </profile>
+  <info real="True" from="1981" to="2199"></info>
+  <startdata>
+    <random_routes>
+      <routes origin="YMQ" destinations="6" minimumsize="VerySmall">
+        <countries>
+          <country value="113"></country>
+        </countries>
+      </routes>
+    </random_routes>
+    <coaches>
+      <coach type="MCI 102DL3" early="2" late="1"></coach>
+      <coach type="Prevost Le Mirage XLII" early="2" late="2"></coach>
+      <coach type="Prevost H3-45" early="0" late="2"></coach>
+    </coaches>
+  </startdata>
+</carrier>

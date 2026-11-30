@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<carrier>
+  <profile name="Saskatchewan Transportation Company" iata="ST" color="Green" country="113" CEO="Doris Hartley" mentality="Safe"
+           market="Local" preferedstation="YQR">
+    <narrative narrative="A crown company since 1946, told to reach the whole province and not only the cities that pay." />
+  </profile>
+  <info real="True" from="1946" to="2017"></info>
+  <startdata>
+    <random_routes>
+      <routes origin="YQR" destinations="4" minimumsize="VerySmall">
+        <countries>
+          <country value="113"></country>
+        </countries>
+      </routes>
+    </random_routes>
+    <coaches>
+      <coach type="MCI 102DL3" early="2" late="1"></coach>
+      <coach type="MCI D4500" early="1" late="1"></coach>
+    </coaches>
+  </startdata>
+</carrier>

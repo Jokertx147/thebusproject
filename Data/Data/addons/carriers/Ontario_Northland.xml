@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<carrier>
+  <profile name="Ontario Northland" iata="ON" color="LightBlue" country="113" CEO="Helen Trudeau" mentality="Safe"
+           market="Regional" preferedstation="YYB">
+    <narrative narrative="The province's own agency out of North Bay, holding the road open to the north whether it pays or not." />
+  </profile>
+  <info real="True" from="1947" to="2199"></info>
+  <startdata>
+    <random_routes>
+      <routes origin="YYB" destinations="4" minimumsize="VerySmall">
+        <countries>
+          <country value="113"></country>
+        </countries>
+      </routes>
+    </random_routes>
+    <coaches>
+      <coach type="MCI 102DL3" early="2" late="1"></coach>
+      <coach type="MCI D4500" early="1" late="2"></coach>
+    </coaches>
+  </startdata>
+</carrier>

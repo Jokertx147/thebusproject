@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<stations>
+  <station name="Toronto Coach Terminal" icao="CYTO" iata="YTO" type="Domestic" season="AllYear">
+    <town town="Toronto, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="043°42'00''N" />
+      <longitude value="079°24'59''W" />
+    </coordinates>
+    <size value="Largest" pax="12000" />
+    <terminals>
+      <terminal name="Main concourse" gates="60" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+      <bay name="Platform B" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Station centrale d'autobus de Montreal" icao="CYMQ" iata="YMQ" type="Domestic" season="AllYear">
+    <town town="Montréal, QC" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="045°30'32''N" />
+      <longitude value="073°35'16''W" />
+    </coordinates>
+    <size value="Largest" pax="12000" />
+    <terminals>
+      <terminal name="Main concourse" gates="60" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+      <bay name="Platform B" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Pacific Central Station" icao="CYVR" iata="YVR" type="Domestic" season="AllYear">
+    <town town="Vancouver, BC" country="113" GMT="-08:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="049°14'59''N" />
+      <longitude value="123°07'10''W" />
+    </coordinates>
+    <size value="VeryLarge" pax="6000" />
+    <terminals>
+      <terminal name="Main concourse" gates="30" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+      <bay name="Platform B" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Calgary Bus Terminal" icao="CYYC" iata="YYC" type="Domestic" season="AllYear">
+    <town town="Calgary, AB" country="113" GMT="-07:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="051°03'00''N" />
+      <longitude value="114°05'07''W" />
+    </coordinates>
+    <size value="VeryLarge" pax="6000" />
+    <terminals>
+      <terminal name="Main concourse" gates="30" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+      <bay name="Platform B" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Ottawa Central Station" icao="CYOW" iata="YOW" type="Domestic" season="AllYear">
+    <town town="Ottawa, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="045°24'40''N" />
+      <longitude value="075°41'53''W" />
+    </coordinates>
+    <size value="VeryLarge" pax="6000" />
+    <terminals>
+      <terminal name="Main concourse" gates="30" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+      <bay name="Platform B" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Edmonton Bus Terminal" icao="CYEA" iata="YEA" type="Domestic" season="AllYear">
+    <town town="Edmonton, AB" country="113" GMT="-07:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="053°33'01''N" />
+      <longitude value="113°28'07''W" />
+    </coordinates>
+    <size value="Large" pax="2500" />
+    <terminals>
+      <terminal name="Main concourse" gates="16" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Winnipeg Bus Terminal" icao="CYWG" iata="YWG" type="Domestic" season="AllYear">
+    <town town="Winnipeg, MB" country="113" GMT="-06:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="049°53'04''N" />
+      <longitude value="097°08'49''W" />
+    </coordinates>
+    <size value="Large" pax="2500" />
+    <terminals>
+      <terminal name="Main concourse" gates="16" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Gare du Palais" icao="CYQB" iata="YQB" type="Domestic" season="AllYear">
+    <town town="Québec, QC" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="046°48'44''N" />
+      <longitude value="071°12'52''W" />
+    </coordinates>
+    <size value="Large" pax="2500" />
+    <terminals>
+      <terminal name="Main concourse" gates="16" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Hamilton GO Centre" icao="CYHM" iata="YHM" type="Domestic" season="AllYear">
+    <town town="Hamilton, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="043°15'00''N" />
+      <longitude value="079°50'59''W" />
+    </coordinates>
+    <size value="Large" pax="2500" />
+    <terminals>
+      <terminal name="Main concourse" gates="16" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Halifax Bus Terminal" icao="CYHZ" iata="YHZ" type="Domestic" season="AllYear">
+    <town town="Halifax, NS" country="113" GMT="-04:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="044°38'43''N" />
+      <longitude value="063°34'21''W" />
+    </coordinates>
+    <size value="Large" pax="2500" />
+    <terminals>
+      <terminal name="Main concourse" gates="16" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="London Bus Station" icao="CYXU" iata="YXU" type="Domestic" season="AllYear">
+    <town town="London, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="042°59'00''N" />
+      <longitude value="081°13'59''W" />
+    </coordinates>
+    <size value="Medium" pax="900" />
+    <terminals>
+      <terminal name="Main concourse" gates="8" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Victoria Bus Terminal" icao="CYYJ" iata="YYJ" type="Domestic" season="AllYear">
+    <town town="Victoria, BC" country="113" GMT="-08:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="048°25'59''N" />
+      <longitude value="123°22'09''W" />
+    </coordinates>
+    <size value="Medium" pax="900" />
+    <terminals>
+      <terminal name="Main concourse" gates="8" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Windsor International Transit Terminal" icao="CYQG" iata="YQG" type="Domestic" season="AllYear">
+    <town town="Windsor, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="042°18'00''N" />
+      <longitude value="083°01'00''W" />
+    </coordinates>
+    <size value="Medium" pax="900" />
+    <terminals>
+      <terminal name="Main concourse" gates="8" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Saskatoon Bus Terminal" icao="CYXE" iata="YXE" type="Domestic" season="AllYear">
+    <town town="Saskatoon, SK" country="113" GMT="-06:00:00" DST="00:00:00" />
+    <coordinates>
+      <latitude value="052°07'00''N" />
+      <longitude value="106°38'04''W" />
+    </coordinates>
+    <size value="Medium" pax="900" />
+    <terminals>
+      <terminal name="Main concourse" gates="8" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Regina Bus Terminal" icao="CYQR" iata="YQR" type="Domestic" season="AllYear">
+    <town town="Regina, SK" country="113" GMT="-06:00:00" DST="00:00:00" />
+    <coordinates>
+      <latitude value="050°27'00''N" />
+      <longitude value="104°37'04''W" />
+    </coordinates>
+    <size value="Medium" pax="900" />
+    <terminals>
+      <terminal name="Main concourse" gates="8" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Sudbury Bus Terminal" icao="CYSB" iata="YSB" type="Domestic" season="AllYear">
+    <town town="Greater Sudbury, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="046°29'24''N" />
+      <longitude value="080°59'24''W" />
+    </coordinates>
+    <size value="Small" pax="400" />
+    <terminals>
+      <terminal name="Main concourse" gates="5" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Terminus de Sherbrooke" icao="CYSC" iata="YSC" type="Domestic" season="AllYear">
+    <town town="Sherbrooke, QC" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="045°24'00''N" />
+      <longitude value="071°53'57''W" />
+    </coordinates>
+    <size value="Small" pax="400" />
+    <terminals>
+      <terminal name="Main concourse" gates="5" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Kelowna Bus Station" icao="CYLW" iata="YLW" type="Domestic" season="AllYear">
+    <town town="Kelowna, BC" country="113" GMT="-08:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="049°52'59''N" />
+      <longitude value="119°29'08''W" />
+    </coordinates>
+    <size value="Small" pax="400" />
+    <terminals>
+      <terminal name="Main concourse" gates="5" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Terminus de Trois-Rivieres" icao="CYRQ" iata="YRQ" type="Domestic" season="AllYear">
+    <town town="Trois-Rivières, QC" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="046°20'43''N" />
+      <longitude value="072°32'52''W" />
+    </coordinates>
+    <size value="Small" pax="400" />
+    <terminals>
+      <terminal name="Main concourse" gates="5" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Kingston Bus Terminal" icao="CYGK" iata="YGK" type="Domestic" season="AllYear">
+    <town town="Kingston, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="044°13'47''N" />
+      <longitude value="076°28'52''W" />
+    </coordinates>
+    <size value="Small" pax="400" />
+    <terminals>
+      <terminal name="Main concourse" gates="5" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Thunder Bay Bus Terminal" icao="CYQT" iata="YQT" type="Domestic" season="AllYear">
+    <town town="Thunder Bay, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="048°22'55''N" />
+      <longitude value="089°15'01''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="North Bay Bus Terminal" icao="CYYB" iata="YYB" type="Domestic" season="AllYear">
+    <town town="North Bay, ON" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="046°19'00''N" />
+      <longitude value="079°27'59''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Terminus de Rimouski" icao="CYXK" iata="YXK" type="Domestic" season="AllYear">
+    <town town="Rimouski, QC" country="113" GMT="-05:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="048°26'56''N" />
+      <longitude value="068°31'26''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Moncton Bus Terminal" icao="CYQM" iata="YQM" type="Domestic" season="AllYear">
+    <town town="Moncton, NB" country="113" GMT="-04:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="046°06'57''N" />
+      <longitude value="064°48'07''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Saint John Bus Terminal" icao="CYSJ" iata="YSJ" type="Domestic" season="AllYear">
+    <town town="Saint John, NB" country="113" GMT="-04:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="045°16'22''N" />
+      <longitude value="066°04'04''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Fredericton Bus Terminal" icao="CYFC" iata="YFC" type="Domestic" season="AllYear">
+    <town town="Fredericton, NB" country="113" GMT="-04:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="045°56'43''N" />
+      <longitude value="066°39'56''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Charlottetown Bus Terminal" icao="CYYG" iata="YYG" type="Domestic" season="AllYear">
+    <town town="Charlottetown, PE" country="113" GMT="-04:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="046°14'07''N" />
+      <longitude value="063°07'36''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Red Deer Bus Terminal" icao="CYQF" iata="YQF" type="Domestic" season="AllYear">
+    <town town="Red Deer, AB" country="113" GMT="-07:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="052°16'01''N" />
+      <longitude value="113°48'07''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Kamloops Bus Terminal" icao="CYKA" iata="YKA" type="Domestic" season="AllYear">
+    <town town="Kamloops, BC" country="113" GMT="-08:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="050°39'59''N" />
+      <longitude value="120°19'09''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+  <station name="Prince George Bus Terminal" icao="CYXS" iata="YXS" type="Domestic" season="AllYear">
+    <town town="Prince George, BC" country="113" GMT="-08:00:00" DST="01:00:00" />
+    <coordinates>
+      <latitude value="053°55'00''N" />
+      <longitude value="122°45'11''W" />
+    </coordinates>
+    <size value="VerySmall" pax="150" />
+    <terminals>
+      <terminal name="Main concourse" gates="3" />
+    </terminals>
+    <bays>
+      <bay name="Platform A" length="15" surface="Concrete" />
+    </bays>
+  </station>
+</stations>

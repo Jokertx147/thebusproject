@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<carrier>
+  <profile name="Red Arrow" iata="RA" color="Red" country="113" CEO="Glen Mathieson" mentality="Moderate"
+           market="Local" preferedstation="YEA">
+    <narrative narrative="Pacific Western's own brand, the Calgary to Edmonton run and the long haul north to the oil sands, sold on leather seats and a steward." />
+  </profile>
+  <info real="True" from="1979" to="2199"></info>
+  <startdata>
+    <random_routes>
+      <routes origin="YEA" destinations="3" minimumsize="Medium">
+        <countries>
+          <country value="113"></country>
+        </countries>
+      </routes>
+    </random_routes>
+    <coaches>
+      <coach type="Prevost H3-45" early="2" late="2"></coach>
+      <coach type="Van Hool T2145" early="1" late="2"></coach>
+    </coaches>
+  </startdata>
+</carrier>

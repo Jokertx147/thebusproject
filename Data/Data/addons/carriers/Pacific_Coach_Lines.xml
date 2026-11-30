@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<carrier>
+  <profile name="Pacific Coach Lines" iata="PW" color="Blue" country="113" CEO="Alan Whitfield" mentality="Moderate"
+           market="Local" preferedstation="YVR">
+    <narrative narrative="The Vancouver Island connection, running with the ferries between Vancouver and Victoria all day long." />
+  </profile>
+  <info real="True" from="1934" to="2018"></info>
+  <startdata>
+    <random_routes>
+      <routes origin="YVR" destinations="3" minimumsize="Small">
+        <countries>
+          <country value="113"></country>
+        </countries>
+      </routes>
+    </random_routes>
+    <coaches>
+      <coach type="MCI 102DL3" early="2" late="1"></coach>
+      <coach type="Prevost Le Mirage XLII" early="1" late="2"></coach>
+    </coaches>
+  </startdata>
+</carrier>
