@@ -616,16 +616,10 @@ namespace TheBusProject.Helpers
                             DayTurnHelpers.SimulateCarrierTrips(carrier);
                             Profiler.Stop("day: trips", pfDay);
 
-                            double income =
-                                carrier.Invoices.MonthlyInvoices.Where(
-                                    i =>
-                                    i.Day == GameObject.GetInstance().GameTime.Day && i.Month == GameObject.GetInstance().GameTime.Month && i.Year == GameObject.GetInstance().GameTime.Year &&
-                                    i.Amount > 0).Sum(i => i.Amount);
-                            double expenses =
-                                carrier.Invoices.MonthlyInvoices.Where(
-                                    i =>
-                                    i.Day == GameObject.GetInstance().GameTime.Day && i.Month == GameObject.GetInstance().GameTime.Month && i.Year == GameObject.GetInstance().GameTime.Year &&
-                                    i.Amount < 0).Sum(i => i.Amount);
+                            var now = GameObject.GetInstance().GameTime;
+                            var totals = carrier.Invoices.DayTotals(now.Year, now.Month, now.Day);
+                            double income = totals.Key;
+                            double expenses = totals.Value;
 
                             carrier.DailyOperatingBalanceHistory.Add(
                                 new KeyValuePair<DateTime, KeyValuePair<double, double>>(
@@ -667,7 +661,9 @@ namespace TheBusProject.Helpers
                                 }
                             }
 
-                            foreach (FleetCoach coach in carrier.Fleet)
+                            // over a copy: this body runs for every carrier at once, and a coach can join or
+                            // leave a fleet on another thread while this one walks it
+                            foreach (FleetCoach coach in carrier.GetFleet())
                             {
                                 UpdateCoach(coach);
                             }

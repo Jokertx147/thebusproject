@@ -70,6 +70,27 @@ namespace TheBusProject.Models.General.Finances
             return (((long) year*13 + month)*32 + day)*256 + (int) type;
         }
 
+        /// <summary>
+        ///     What was taken and what was spent on one day, added up under the lock AddInvoice holds.
+        ///     A day's turn runs every carrier at once, so walking MonthlyInvoices with a LINQ query
+        ///     while another thread adds to it is how a list gets read mid-write.
+        /// </summary>
+        public KeyValuePair<double, double> DayTotals(int year, int month, int day)
+        {
+            double income = 0, expenses = 0;
+            lock (MonthlyInvoices)
+            {
+                foreach (MonthlyInvoice i in MonthlyInvoices)
+                {
+                    if (i.Day != day || i.Month != month || i.Year != year) continue;
+                    if (i.Amount > 0) income += i.Amount;
+                    else expenses += i.Amount;
+                }
+            }
+
+            return new KeyValuePair<double, double>(income, expenses);
+        }
+
         public void AddInvoice(Invoice.InvoiceType type, int year, int month, int day, double amount)
         {
             lock (MonthlyInvoices)

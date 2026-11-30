@@ -1807,7 +1807,9 @@ namespace TheBusProject.Helpers
                                         carrier,
                                         coach.Value.Key,
                                         station);
-                                carrier.Fleet.Add(fCoach);
+                                // AddCoach, not Fleet.Add: this runs on the carrier's own thread during a
+                                // day's turn, and the list it is adding to can be read on another.
+                                carrier.AddCoach(fCoach);
 
                                 CoachHelpers.CreateCoachClasses(fCoach.Coach);
                             }

@@ -372,6 +372,20 @@ namespace TheBusProject.Models.Carriers
             }
         }
 
+        /// <summary>
+        ///     The fleet as it stands, copied under the lock the add and remove sides take. Routes have
+        ///     been handed out this way all along (see GetRoutes); the fleet was not, so anything walking
+        ///     it while a day's turn ran every carrier at once was reading a list another thread could be
+        ///     writing. Use this rather than Fleet wherever the walk can overlap a turn.
+        /// </summary>
+        public List<FleetCoach> GetFleet()
+        {
+            lock (Fleet)
+            {
+                return new List<FleetCoach>(Fleet);
+            }
+        }
+
         //remove a fleet coach from the carriers fleet
 
         //adds an station to the carrier
@@ -799,9 +813,18 @@ namespace TheBusProject.Models.Carriers
             return false;
         }
 
+        // Under the same lock AddCoach takes. A day's turn runs every carrier's decisions at once
+        // (GameObjectHelpers' Parallel.ForEach over the carriers), and a coach can leave one carrier's
+        // fleet on another carrier's thread: SellSurplus from the computer players' code, and
+        // SwitchCarrier emptying a whole fleet into the buyer when a carrier is taken over. The add
+        // side of that trade has always locked; the remove side never did, so a fleet could be read
+        // while it was being written.
         public void RemoveCoach(FleetCoach coach)
         {
-            Fleet.Remove(coach);
+            lock (Fleet)
+            {
+                Fleet.Remove(coach);
+            }
 
             coach.Coach.Carrier = null;
         }
@@ -943,9 +966,12 @@ namespace TheBusProject.Models.Carriers
 
         private List<FleetCoach> GetDeliveredFleet()
         {
-            return
-                Fleet.FindAll(
-                    (a => a.Coach.BuiltDate <= GameObject.GetInstance().GameTime));
+            lock (Fleet)
+            {
+                return
+                    Fleet.FindAll(
+                        (a => a.Coach.BuiltDate <= GameObject.GetInstance().GameTime));
+            }
         }
 
         private List<Route> GetRoutes()
