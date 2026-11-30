@@ -682,17 +682,20 @@ namespace TheBusProject.Helpers
             Continent continent1 = Continents.GetContinent(station1.Profile.Country.Region);
             Continent continent2 = Continents.GetContinent(station2.Profile.Country.Region);
 
-            bool isInUnion =
-                Unions.GetUnions(station1.Profile.Country, GameObject.GetInstance().GameTime).Intersect(Unions.GetUnions(station2.Profile.Country, GameObject.GetInstance().GameTime)).Any();
-
             // A motor carrier's authority: Regional -> Domestic -> Long haul, each tier covering the one below it.
             // Regional is the state it is licensed in and the short hops over its line, Domestic is the whole
             // country, and only Long haul takes a coach across the border.
             if (carrier.License == Carrier.CarrierLicense.LongHaul)
                 return true;
 
+            // Only Long haul crosses, and it has already returned above. This used to return isInUnion for any
+            // tier at all, which was harmless while every station was American and nothing ever compared two
+            // countries. Opening Canada showed what it meant: Canada and the United States have both been in
+            // NATO since 1949, unions.xml says so, and a shared union was taken as an open market - so a carrier
+            // with a Regional licence, which is not allowed past its own state line, could run Atlanta to
+            // Prince George. A military alliance is not cabotage.
             if (station1.Profile.Country != station2.Profile.Country)
-                return isInUnion;
+                return false;
 
             if (carrier.License == Carrier.CarrierLicense.Domestic || carrier.License == Carrier.CarrierLicense.ShortHaul)
                 return true;
