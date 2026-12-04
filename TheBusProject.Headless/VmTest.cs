@@ -1223,6 +1223,11 @@ static class VmTest
                                                 label, s.Count, v.Average()*100, s[s.Count/2]*100, s[0]*100, s[s.Count - 1]*100,
                                                 v.Count(x => x > 0)));
             };
+        long ck = TheBusProject.Helpers.RouteForecastService.CapChecks, bd = TheBusProject.Helpers.RouteForecastService.CapBinds;
+        Console.WriteLine(string.Format("  the ceiling the trip puts on connecting+nearby, which the forecast does not: would bind in {1} of {0} ({2:0.0}%), "
+                                        + "connecting+nearby averaging {3:0}% of the pair's own demand",
+                                        ck, bd, ck > 0 ? bd*100.0/ck : 0,
+                                        ck > 0 ? TheBusProject.Helpers.RouteForecastService.DerivedOverDirectPct/(double) ck : 0));
         report("every route", all);
         report("no rival joined", quiet);
         Console.WriteLine("LOAD BIAS OK");

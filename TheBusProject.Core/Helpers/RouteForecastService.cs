@@ -51,6 +51,8 @@ namespace TheBusProject.Helpers
     /// </summary>
     public static class RouteForecastService
     {
+        public static long CapChecks, CapBinds, DerivedOverDirectPct;
+
         // a new route's service score (out of 10) when the carrier has no route flying yet: the passenger demand is
         // multiplied by score/5 for a trip
         private const double UsualScore = 6.0;
@@ -269,6 +271,24 @@ namespace TheBusProject.Helpers
                                           ? PricingService.CompetitionFactor(flown, pairRoutes, c.Type)
                                           : PricingService.CompetitionFactor(carrier, fare, others, c.Type);
                     }
+
+                    // The trip itself puts a ceiling on these two (GetTripPassengers): connecting riders and
+                    // spill from neighbouring towns are what a service picks up on top of its own market, not a
+                    // market of their own, so together they are worth at most the pair's own demand. The
+                    // forecast has no such ceiling, though the line above says it works "as for a trip", and it
+                    // would bind often: counted over three worlds it would have bound in 39-43% of these, with
+                    // connecting+nearby averaging 112-127% of the pair's own demand.
+                    //   Applying it here made the forecast worse, not better, which is why it is only counted.
+                    // Over 96 routes the forecast is already slightly low - routes ran 3 points above it - and
+                    // 32% low on the money, so the missing ceiling was cancelling against an underestimate
+                    // somewhere else. Capping took the one away and left the other: mean error went from 2.1
+                    // points to 3.1 and the routes missing by more than 25 points from 2 to 3. Two faults that
+                    // lean opposite ways want fixing together, and the revenue one is the bigger and the
+                    // clearer of them.
+                    double derived = connecting + nearby;
+                    System.Threading.Interlocked.Increment(ref CapChecks);
+                    System.Threading.Interlocked.Add(ref DerivedOverDirectPct, (long) (direct > 0 ? derived/direct*100 : 0));
+                    if (derived > direct) System.Threading.Interlocked.Increment(ref CapBinds);
 
                     double demand = (direct + connecting + nearby)*factors*price;
                     p.Classes.Add(new[] {demand, c.SeatingCapacity, reputation*competition*game.Difficulty.PriceLevel, fare});
