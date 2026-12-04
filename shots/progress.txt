@@ -1,0 +1,36 @@
+01:31:02 started; window 1100x720 at scale 1
+01:31:03 saved 00-new-game.png (1440x900)
+01:31:04 game created: Acadian Lines, 2007-01-01
+01:31:04 bought 4 coaches out of 100 on offer
+01:31:04 route YQM-YHZ with CF-ABA  Prevost Le Mirage XL: opened
+01:31:04 route YHZ-YYG with CF-AAX  Eagle Model 20: opened
+01:31:04 route YQM-YQB with CF-AAZ  Prevost X3-45: opened
+01:31:05 played to 2007-03-14; routes 3, fleet 4, idle 1
+01:31:05 saved 00b-map-network.png (1440x900)
+01:31:05 map: 4 coaches, 3 lines drawn
+01:31:06 saved 00c-map-closer.png (1440x900)
+01:31:06 saved 01-statistics-passengers.png (1440x900)
+01:31:07 saved 02-statistics-result.png (1440x900)
+01:31:07 statistics: log scale False
+01:31:07 saved 02b-statistics-result-other-scale.png (1440x900)
+01:31:08 saved 03-statistics-seats-filled.png (1440x900)
+01:31:08 saved 04-statistics-cash-by-year.png (1440x900)
+01:31:09 saved 05-monthly-report.png (1440x900)
+01:31:10 saved 06-route-suggestions.png (1440x900)
+01:31:10 saved 06-route-suggestions-2.png (1440x900)
+01:31:11 saved 06b-stations-near.png (1440x900)
+01:31:11 saved 07-competitors.png (1440x900)
+01:31:12 saved 08-news-report-link.png (1440x900)
+01:31:12 saved 11-timetable-gate-time.png (1440x900)
+01:31:13 saved 11-timetable-gate-time-2.png (1440x900)
+01:31:13 saved 11-timetable-gate-time-3.png (1440x900)
+01:31:13 timetable: CF-AAX: 14 trips a week, about 26 hours on the road. The faint band after each trip is the 20 minutes it needs at the gate before it can leave again.
+01:31:14 saved 10-best-and-worst-routes.png (1440x900)
+01:31:14 saved 10b-best-and-worst-coach.png (1440x900)
+01:31:14 best and worst: 4 coach, 4 losing money. Together -$42,365.92 in the month. All of them are shown, the best at the top.
+01:31:14 best and worst scrolling: extent 1198x134, viewport 1198x647, the chart wants 1198x134; scrolls not needed, it fits
+01:31:15 saved 10c-best-and-worst-squeezed.png (1440x900)
+01:31:15 best and worst squeezed to 90: extent 164, a vertical bar is showing
+01:31:15 saved 09-new-coach-engines.png (1440x900)
+01:31:16 saved 09-new-coach-engines-2.png (1440x900)
+01:31:16 done
