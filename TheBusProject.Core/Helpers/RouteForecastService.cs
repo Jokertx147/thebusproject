@@ -278,7 +278,12 @@ namespace TheBusProject.Helpers
                     // forecast has no such ceiling, though the line above says it works "as for a trip", and it
                     // would bind often: counted over three worlds it would have bound in 39-43% of these, with
                     // connecting+nearby averaging 112-127% of the pair's own demand.
-                    //   Applying it here made the forecast worse, not better, which is why it is only counted.
+                    //   Applying it here does not help, which is why it is only counted. On the carrier's first
+                    // routes there is no network to connect to, so it barely binds on them and changes nothing;
+                    // on routes opened into a network, where it does bind, the demand forecast is already right
+                    // to within 3 points and the error is in the money, not the passengers. Measured both ways
+                    // on routes opened after a month of trading, the takings came to 0.73 of the forecast
+                    // without it and 0.72-0.79 with it.
                     // Over 96 routes the forecast is already slightly low - routes ran 3 points above it - and
                     // 32% low on the money, so the missing ceiling was cancelling against an underestimate
                     // somewhere else. Capping took the one away and left the other: mean error went from 2.1

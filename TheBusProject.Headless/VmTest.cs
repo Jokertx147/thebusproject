@@ -435,6 +435,12 @@ static class VmTest
     {
         Console.WriteLine("REPLACE TEST");
         var h = TheBusProject.Models.General.GameObject.GetInstance().HumanCarrier;
+        var revPairs = new System.Collections.Generic.List<(double Fc, double Ran)>();
+        var ticketPairs = new System.Collections.Generic.List<(double Fc, double Ran)>();
+        var feeShare = new System.Collections.Generic.List<double>();
+        var onTripShare = new System.Collections.Generic.List<double>();
+        var quiet = new System.Collections.Generic.List<double>();
+        var all = new System.Collections.Generic.List<double>();
         var mk = av.Market;
         // the cheapest coach that has a home base, and a route for it
         foreach (var item in mk.Coach.OrderBy(x => x.Coach.GetPrice()).Take(200)) { mk.Selected = item; if (mk.Homebase != null) break; }
@@ -1148,7 +1154,18 @@ static class VmTest
         int.TryParse(Environment.GetEnvironmentVariable("TAP_ROUTES"), out var env);
         if (env > 0) want = env;
 
+        var opened = new System.Collections.Generic.List<(TheBusProject.Models.Routes.Route Route, double Load, double Profit, int Rivals, double Km, int Trips, double FcRev, double FcCost)>();
+        var quiet = new System.Collections.Generic.List<double>();
+        var all = new System.Collections.Generic.List<double>();
+        var revPairs = new System.Collections.Generic.List<(double Fc, double Ran)>();
+        var ticketPairs = new System.Collections.Generic.List<(double Fc, double Ran)>();
+        var feeShare = new System.Collections.Generic.List<double>();
+        var onTripShare = new System.Collections.Generic.List<double>();
+        var costPairs = new System.Collections.Generic.List<(double Fc, double Ran)>();
         var mk = av.Market;
+        int wave = 1;
+        again:
+        revPairs.Clear(); ticketPairs.Clear(); costPairs.Clear(); feeShare.Clear(); onTripShare.Clear(); quiet.Clear(); all.Clear();
         for (int i = 0; i < want; i++)
         {
             var afford = mk.Coach.Where(c => c.Coach.GetPrice() < me.Money*0.1).OrderByDescending(c => c.Coach.GetTotalSeatCapacity()).ToList();
@@ -1160,10 +1177,11 @@ static class VmTest
         }
 
         foreach (var f in me.Fleet) if (f.Drivers.Count < f.Coach.Type.DriverCrew) TheBusProject.Helpers.CarrierHelpers.HireCoachDrivers(f);
-        Console.WriteLine("  bought " + me.Fleet.Count + " coach(es)");
+        Console.WriteLine("  bought " + me.Fleet.Count + " coach(es) in all");
+        foreach (var f in me.Fleet) if (f.Drivers.Count < f.Coach.Type.DriverCrew) TheBusProject.Helpers.CarrierHelpers.HireCoachDrivers(f);
 
         // open the best route each idle coach is offered, keeping the forecast it was opened on
-        var opened = new System.Collections.Generic.List<(TheBusProject.Models.Routes.Route Route, double Load, double Profit, int Rivals, double Km, int Trips)>();
+        opened.Clear();
         // TAP_PAIR=SAT-AUS keeps only that pair, so one badly forecast route can be looked at on its own:
         // the worst two misses in a 96-route sample were both SAT-AUS, 118 km, forecast 91% against 27% run
         // and 62% against 19%, each taking about a fifth of the money it was promised.
@@ -1188,22 +1206,49 @@ static class VmTest
             if (r == null) break;
             opened.Add((r, best.Forecast.Load, best.Forecast.ProfitPerDay,
                         TheBusProject.Helpers.CompetitorService.RivalRoutes(r).Count(), best.Km,
-                        best.Forecast.RoundTrips));
+                        best.Forecast.RoundTrips, best.Forecast.RevenuePerTrip, best.Forecast.CostPerTrip));
         }
 
         Console.WriteLine("  opened " + opened.Count + " route(s); running a month");
         var start = g.GameTime;
         for (int i = 0; i < 35; i++) TheBusProject.Helpers.GameObjectHelpers.SimulateTurn();
         double days = (g.GameTime - start).TotalDays - 5;
+        if (wave == 1 && Environment.GetEnvironmentVariable("TAP_WAVES") == "2")
+        {
+            // A forecast for a new route can only draw on what the carrier's other routes have taken, and at
+            // the start of a game none of them has taken anything yet. So the second wave is opened after a
+            // month of running, which is the position a player is in from their second route onwards.
+            Console.WriteLine("  --- second wave, with a month of trading behind it ---");
+            wave = 2;
+            goto again;
+        }
 
         Console.WriteLine("  route                              km  trips/day  seats  forecast   ran   diff  forecast $/day   ran $/day");
-        var quiet = new System.Collections.Generic.List<double>();
-        var all = new System.Collections.Generic.List<double>();
         foreach (var o in opened)
         {
             double ran = o.Route.FillingDegree;
             int now = TheBusProject.Helpers.CompetitorService.RivalRoutes(o.Route).Count();
             double cash = days <= 0 ? 0 : o.Route.GetBalance(start.AddDays(5), g.GameTime)/days;
+            // split the money gap: tickets and on-trip income against what the forecast said a trip would take,
+            // trip expenses and fees against what it said a trip would cost
+            double ranRev = o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.Tickets, start.AddDays(5), g.GameTime)
+                            + o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.OnTripIncome, start.AddDays(5), g.GameTime);
+            double ranCost = -(o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.TripExpenses, start.AddDays(5), g.GameTime)
+                               + o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.Fees, start.AddDays(5), g.GameTime)
+                               + o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.Wages, start.AddDays(5), g.GameTime)
+                               + o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.Maintenances, start.AddDays(5), g.GameTime));
+            double perDayTrips = o.Trips*2;
+            revPairs.Add((o.FcRev*perDayTrips, days <= 0 ? 0 : ranRev/days));
+            double ticketsOnly = o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.Tickets, start.AddDays(5), g.GameTime);
+            double feesOnly = o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.Fees, start.AddDays(5), g.GameTime);
+            double onTripOnly = o.Route.GetRouteInvoiceAmount(TheBusProject.Models.General.Finances.Invoice.InvoiceType.OnTripIncome, start.AddDays(5), g.GameTime);
+            if (ticketsOnly > 0)
+            {
+                feeShare.Add(feesOnly/ticketsOnly);
+                onTripShare.Add(onTripOnly/ticketsOnly);
+            }
+            ticketPairs.Add((o.FcRev*perDayTrips, days <= 0 ? 0 : ticketsOnly/days));
+            costPairs.Add((o.FcCost*perDayTrips, days <= 0 ? 0 : ranCost/days));
             int ranTrips = o.Route.TimeTable.Entries.Count(e => e.Day == DayOfWeek.Monday);
             int seats = o.Route.GetCoaches().Sum(c => c.Coach.GetTotalSeatCapacity());
             Console.WriteLine(string.Format("  {0,-30} {1,5:0} {2,5}/{3,-4} {4,6} {5,8:0}% {6,5:0}% {7,6:0}%  {8,10:0}  {9,10:0}",
@@ -1228,6 +1273,24 @@ static class VmTest
                                         + "connecting+nearby averaging {3:0}% of the pair's own demand",
                                         ck, bd, ck > 0 ? bd*100.0/ck : 0,
                                         ck > 0 ? TheBusProject.Helpers.RouteForecastService.DerivedOverDirectPct/(double) ck : 0));
+        Action<string, System.Collections.Generic.List<(double Fc, double Ran)>> ratio = (label, v) =>
+            {
+                var r = v.Where(x => x.Fc > 0).Select(x => x.Ran/x.Fc).OrderBy(x => x).ToList();
+                if (r.Count == 0) { Console.WriteLine("  " + label + ": none"); return; }
+                Console.WriteLine(string.Format("  {0}: n {1}, what it did over what was forecast, median {2:0.00}, mean {3:0.00}, from {4:0.00} to {5:0.00}",
+                                                label, r.Count, r[r.Count/2], r.Average(), r[0], r[r.Count - 1]));
+            };
+        Action<string, System.Collections.Generic.List<double>> share = (label, v) =>
+            {
+                if (v.Count == 0) { Console.WriteLine("  " + label + ": none"); return; }
+                var q = v.OrderBy(x => x).ToList();
+                Console.WriteLine(string.Format("  {0}: median {1:+0.0;-0.0}% of the tickets, mean {2:+0.0;-0.0}%", label, q[q.Count/2]*100, v.Average()*100));
+            };
+        share("passenger fees      ", feeShare);
+        share("in-trip sales net   ", onTripShare);
+        ratio("a day's takings, tickets and on-trip", revPairs);
+        ratio("a day's takings, tickets alone  ", ticketPairs);
+        ratio("a day's trip costs", costPairs);
         report("every route", all);
         report("no rival joined", quiet);
         Console.WriteLine("LOAD BIAS OK");
